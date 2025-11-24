@@ -1,0 +1,89 @@
+# cmd_vel_to_can_node 参数
+cmd_vel_to_can_node:
+  # 车辆物理参数
+  wheel_base: 0.3              # 轮距 (m) - 左右轮距离
+  wheel_diameter: 0.225        # 轮子直径 (m) - 225mm
+  max_linear_speed: 0.8        # 最大线速度 (m/s)
+  max_angular_speed: 1.0       # 最大角速度 (rad/s)
+  
+  # 电机参数
+  motor_pole_pairs: 15         # 电机磁极对数
+  max_erpm: 1000               # 最大ERPM
+  
+  # ============ ERPM与速度换算公式 ============
+  # 公式1: ERPM → 速度
+  #   速度(m/s) = ERPM × π × 轮径(m) / (磁极对数 × 60)
+  #   速度(m/s) = ERPM × 3.14159 × 0.225 / (15 × 60)
+  #   速度(m/s) = ERPM × 0.0007854
+  #   
+  #   当前配置: 1000 ERPM → 0.785 m/s (约2.8 km/h)
+  #
+  # 公式2: 速度 → ERPM
+  #   ERPM = 速度(m/s) × 磁极对数 × 60 / (π × 轮径(m))
+  #   ERPM = 速度(m/s) × 15 × 60 / (3.14159 × 0.225)
+  #   ERPM = 速度(m/s) × 1273.24
+  #
+  #   示例计算:
+  #   - 0.5 m/s → 637 ERPM
+  #   - 1.0 m/s → 1273 ERPM
+  #   - 2.0 m/s → 2546 ERPM
+  #   - 5.0 m/s → 6366 ERPM
+  # ==========================================
+  
+  # 控制参数
+  linear_scale: 1.0            # 线速度缩放因子
+  angular_scale: 1.0         # 角速度缩放因子 (负数=反向舵机)
+  
+  # 速度查询参数
+  query_frequency: 1.0         # 查询频率 (Hz)
+  auto_query: false            # 是否启用自动查询
+
+# keyboard_control 参数
+keyboard_control:
+  publish_frequency: 50        # cmd_vel发布频率 (Hz) - 推荐20-50Hz
+  max_speed: 0.8               # 最大线速度 (m/s)
+  max_turn: 2.0                # 最大角速度 (rad/s)
+  speed_step: 0.1              # 速度调节步长 (m/s)
+  turn_step: 0.1               # 角速度调节步长 (rad/s)
+  
+  # ========== 速度对照表 (轮径225mm, 15磁极对) ==========
+  # | 速度(m/s) | ERPM | RPM | 速度(km/h) |
+  # |-----------|------|-----|------------|
+  # | 0.2       | 255  | 17  | 0.7        |
+  # | 0.4       | 509  | 34  | 1.4        |
+  # | 0.6       | 764  | 51  | 2.2        |
+  # | 0.8       | 1018 | 68  | 2.9        | ← 当前配置
+  # | 1.0       | 1273 | 85  | 3.6        |
+  # | 2.0       | 2546 | 170 | 7.2        |
+  # | 5.0       | 6366 | 424 | 18.0       |
+  # =====================================================
+
+# 里程计参数
+odometry:
+  # 发布频率
+  publish_frequency: 10.0    # 里程计发布频率 (Hz)
+  
+  # 噪声参数
+  linear_velocity_noise: 0.01   # 线速度噪声标准差
+  angular_velocity_noise: 0.01  # 角速度噪声标准差
+  
+  # 协方差矩阵 (6x6)
+  pose_covariance: [0.01, 0, 0, 0, 0, 0,     # x
+                    0, 0.01, 0, 0, 0, 0,       # y
+                    0, 0, 0.01, 0, 0, 0,       # z
+                    0, 0, 0, 0.01, 0, 0,       # roll
+                    0, 0, 0, 0, 0.01, 0,       # pitch
+                    0, 0, 0, 0, 0, 0.01]       # yaw
+  
+  twist_covariance: [0.01, 0, 0, 0, 0, 0,     # linear.x
+                     0, 0.01, 0, 0, 0, 0,      # linear.y
+                     0, 0, 0.01, 0, 0, 0,      # linear.z
+                     0, 0, 0, 0.01, 0, 0,      # angular.x
+                     0, 0, 0, 0, 0.01, 0,      # angular.y
+                     0, 0, 0, 0, 0, 0.01]      # angular.z
+
+# can_bridge 参数
+can_bridge:
+  port: "/dev/ttyUSB0"       # 串口设备
+  baudrate: 2000000          # 波特率
+  enable_debug: true         # 启用调试输出 

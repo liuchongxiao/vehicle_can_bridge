@@ -1,0 +1,27 @@
+<launch>
+    <!-- 加载车辆参数配置文件 -->
+    <rosparam command="load" file="$(find vehicle_can_bridge)/config/vehicle_params.yaml" />
+    
+    <!-- 启动cmd_vel到CAN转换节点 -->
+    <node name="cmd_vel_to_can_node" pkg="vehicle_can_bridge" type="cmd_vel_to_can" output="screen">
+        <rosparam command="load" file="$(find vehicle_can_bridge)/config/vehicle_params.yaml" subst_value="true" ns="cmd_vel_to_can_node" />
+    </node>
+    
+    <!-- 启动CAN桥接节点 -->
+    <node name="can_bridge" pkg="vehicle_can_bridge" type="can_bridge" output="screen">
+        <rosparam command="load" file="$(find vehicle_can_bridge)/config/vehicle_params.yaml" subst_value="true" ns="can_bridge" />
+    </node>
+    
+    <!-- 启动键盘控制节点（用于测试） -->
+    <node name="keyboard_control" pkg="vehicle_can_bridge" type="keyboard_control.py" output="screen">
+        <rosparam command="load" file="$(find vehicle_can_bridge)/config/vehicle_params.yaml" subst_value="true" ns="keyboard_control" />
+    </node>
+    
+    <!-- 启动速度监控节点 - 发布线速度话题 -->
+    <node name="speed_monitor" pkg="vehicle_can_bridge" type="speed_monitor.py" output="log">
+        <rosparam command="load" file="$(find vehicle_can_bridge)/config/vehicle_params.yaml" subst_value="true" ns="cmd_vel_to_can_node" />
+        <param name="query_rate" value="2.0" />
+        <param name="update_rate" value="2.0" />
+    </node>
+
+</launch> 
